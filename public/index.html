@@ -35,10 +35,15 @@
         </select>
 
         <label for="name">Your Full Name</label>
-        <input type="text" id="name" placeholder="e.g. Thabo Mokoena" required>
+        <input type="text" id="name" placeholder="e.g. Tshepo Phakisi" required>
 
         <label for="phone">Phone / WhatsApp Number</label>
-        <input type="tel" id="phone" placeholder="e.g. 082 123 4567" required>
+        <input type="tel" id="phone" 
+        placeholder="e.g. 0810089118" 
+        maxlength="10" minlength="10" 
+        pattern="\d{10}" inputmode="numeric"
+        title="A phone number has 10 digits(ie NUMBERS ONLY)" 
+        required>
 
         <button type="submit">Confirm Booking</button>
       </form>

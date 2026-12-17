@@ -2,6 +2,12 @@ const bookingForm = document.getElementById('booking-form');
 const dateInput = document.getElementById('date');
 const timeSelect = document.getElementById('time');
 const statusMessage = document.getElementById('status-message');
+const phoneInput = document.getElementById('phone');
+
+// Strip any non-numeric characters immediately as the user types
+phoneInput.addEventListener('input', () => {
+  phoneInput.value = phoneInput.value.replace(/\D/g, '').slice(0, 10);
+});
 
 const availableSlots = [
   "09:00", "10:00", "11:00", "12:00", 
@@ -74,4 +80,4 @@ bookingForm.addEventListener('submit', async (e) => {
   } catch (error) {
     console.error('Booking failed:', error);
   }
-});
+}); 

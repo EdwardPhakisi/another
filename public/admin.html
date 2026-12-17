@@ -1,0 +1,135 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Owner Dashboard | Glow & Style Salon</title>
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+
+  <header>
+    <h1>Salon Owner Dashboard</h1>
+    <p>Manage appointments and client schedules</p>
+  </header>
+
+  <main class="container single-column">
+    <!-- Login Box -->
+    <section id="login-card" class="card">
+      <h2>Owner Login</h2>
+      <form id="login-form">
+        <label for="admin-password">Enter Admin Password</label>
+        <input type="password" id="admin-password" placeholder="Enter password" required>
+        <button type="submit">Unlock Dashboard</button>
+      </form>
+      <p id="login-error" class="error-msg hidden">Incorrect password. Try again.</p>
+    </section>
+
+    <!-- Protected Bookings List -->
+    <section id="dashboard-card" class="card hidden">
+      <div class="dashboard-header">
+        <h2>All Scheduled Bookings</h2>
+        <button id="logout-btn" class="secondary-btn">Lock</button>
+      </div>
+      <ul id="admin-booking-list"></ul>
+    </section>
+  </main>
+
+  <script>
+    const loginForm = document.getElementById('login-form');
+    const loginCard = document.getElementById('login-card');
+    const dashboardCard = document.getElementById('dashboard-card');
+    const loginError = document.getElementById('login-error');
+    const bookingList = document.getElementById('admin-booking-list');
+    const logoutBtn = document.getElementById('logout-btn');
+
+    let savedPassword = '';
+
+    // Handle login
+    loginForm.addEventListener('submit', async (e) => {
+      e.preventDefault();
+      const passwordInput = document.getElementById('admin-password').value;
+      const success = await fetchAdminBookings(passwordInput);
+
+      if (success) {
+        savedPassword = passwordInput;
+        loginCard.classList.add('hidden');
+        dashboardCard.classList.remove('hidden');
+        loginError.classList.add('hidden');
+      } else {
+        loginError.classList.remove('hidden');
+      }
+    });
+
+    // Fetch all bookings using the admin password
+    async function fetchAdminBookings(password) {
+      try {
+        const res = await fetch('/api/bookings', {
+          headers: { 'x-admin-password': password }
+        });
+
+        if (!res.ok) return false;
+
+        const bookings = await res.json();
+        renderAdminBookings(bookings);
+        return true;
+      } catch (err) {
+        console.error(err);
+        return false;
+      }
+    }
+
+    // Render bookings with a Cancel button
+    function renderAdminBookings(bookings) {
+      bookingList.innerHTML = '';
+
+      if (bookings.length === 0) {
+        bookingList.innerHTML = '<li class="empty-msg">No appointments scheduled.</li>';
+        return;
+      }
+
+      bookings.forEach(booking => {
+        const li = document.createElement('li');
+        li.className = 'admin-item';
+        li.innerHTML = `
+          <div>
+            <strong>${booking.service}</strong><br>
+            📅 ${booking.date} at ⏰ ${booking.time}<br>
+            👤 ${booking.name} — 📞 ${booking.phone}
+          </div>
+          <button class="delete-btn" onclick="cancelBooking(${booking.id})">Cancel</button>
+        `;
+        bookingList.appendChild(li);
+      });
+    }
+
+    // Cancel/Delete a booking
+    async function cancelBooking(id) {
+      if (!confirm('Are you sure you want to cancel this appointment?')) return;
+
+      try {
+        const res = await fetch(`/api/bookings/${id}`, {
+          method: 'DELETE',
+          headers: { 'x-admin-password': savedPassword }
+        });
+
+        if (res.ok) {
+          fetchAdminBookings(savedPassword);
+        } else {
+          alert('Failed to cancel booking.');
+        }
+      } catch (err) {
+        console.error(err);
+      }
+    }
+
+    // Lock dashboard
+    logoutBtn.addEventListener('click', () => {
+      savedPassword = '';
+      loginForm.reset();
+      dashboardCard.classList.add('hidden');
+      loginCard.classList.remove('hidden');
+    });
+  </script>
+</body>
+</html>

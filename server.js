@@ -5,11 +5,12 @@ const path = require('path');
 const app = express();
 const db = new Database('salon.db');
 
-// Middleware to parse JSON bodies and serve static frontend files
+// Change this to your preferred owner password
+const ADMIN_PASSWORD = 'admin123';
+
 app.use(express.json());
 app.use(express.static(path.join(__dirname, 'public')));
 
-// Create the bookings table if it doesn't exist yet
 db.exec(`
   CREATE TABLE IF NOT EXISTS bookings (
     id INTEGER PRIMARY KEY AUTOINCREMENT,
@@ -22,14 +23,25 @@ db.exec(`
   )
 `);
 
-// GET: Fetch all bookings
-app.get('/api/bookings', (req, res) => {
-  const stmt = db.prepare('SELECT * FROM bookings ORDER BY date ASC, time ASC');
-  const bookings = stmt.all();
-  res.json(bookings);
+// Middleware to verify admin password
+function requireAdmin(req, res, next) {
+  const password = req.headers['x-admin-password'];
+  if (password !== ADMIN_PASSWORD) {
+    return res.status(401).json({ error: 'Unauthorized: Incorrect admin password.' });
+  }
+  next();
+}
+
+// PUBLIC: Only returns date and time so customers know what is unavailable (no personal info)
+app.get('/api/booked-slots', (req, res) => {
+  const { date } = req.query;
+  if (!date) return res.json([]);
+  const stmt = db.prepare('SELECT time FROM bookings WHERE date = ?');
+  const slots = stmt.all(date).map(row => row.time);
+  res.json(slots);
 });
 
-// POST: Save a new booking
+// PUBLIC: Customers submit a new booking
 app.post('/api/bookings', (req, res) => {
   const { service, date, time, name, phone } = req.body;
 
@@ -52,12 +64,29 @@ app.post('/api/bookings', (req, res) => {
       phone
     });
   } catch (err) {
-    // Handles double-booking attempts due to UNIQUE(date, time)
     if (err.code === 'SQLITE_CONSTRAINT_UNIQUE') {
       return res.status(409).json({ error: 'This time slot was just booked by someone else.' });
     }
     res.status(500).json({ error: 'Database error.' });
   }
+});
+
+// ADMIN ONLY: Fetch full booking details (names, phones, services)
+app.get('/api/bookings', requireAdmin, (req, res) => {
+  const stmt = db.prepare('SELECT * FROM bookings ORDER BY date ASC, time ASC');
+  res.json(stmt.all());
+});
+
+// ADMIN ONLY: Delete/cancel a booking by ID
+app.delete('/api/bookings/:id', requireAdmin, (req, res) => {
+  const { id } = req.params;
+  const stmt = db.prepare('DELETE FROM bookings WHERE id = ?');
+  const result = stmt.run(id);
+
+  if (result.changes === 0) {
+    return res.status(404).json({ error: 'Booking not found.' });
+  }
+  res.json({ message: 'Booking cancelled successfully.' });
 });
 
 const PORT = 3000;

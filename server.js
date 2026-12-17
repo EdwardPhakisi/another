@@ -6,7 +6,7 @@ const app = express();
 const db = new Database('salon.db');
 
 // Change this to your preferred owner password
-const ADMIN_PASSWORD = 'admin123';
+const ADMIN_PASSWORD = '';
 
 app.use(express.json());
 app.use(express.static(path.join(__dirname, 'public')));

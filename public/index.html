@@ -1,0 +1,60 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Glow & Style Salon | Book Online</title>
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+
+  <header>
+    <h1>[Name of salon]</h1>
+    <p>Book your next hair, nail appointment online</p>
+  </header>
+ 
+  <main class="container">
+    <!-- Booking Form -->
+    <section class="card">
+      <h2>Book an Appointment</h2>
+      <form id="booking-form">
+        <label for="service">Select Service</label>
+        <select id="service" required>
+          <option value="">-- Choose a service --</option>
+          <option value="Wash & Blow Dry (R250)">Wash & Blow Dry - R250</option>
+          <option value="Braids / Protective Style (R600)">Braids / Protective Style - R600</option>
+          <option value="Gel Manicure (R300)">Gel Manicure - R300</option>
+          <option value="Haircut & Trim (R200)">Haircut & Trim - R200</option>
+        </select>
+
+        <label for="date">Select Date</label>
+        <input type="date" id="date" required>
+
+        <label for="time">Select Time Slot</label>
+        <select id="time" required>
+          <option value="">-- Select a date first --</option>
+        </select>
+
+        <label for="name">Your Full Name</label>
+        <input type="text" id="name" placeholder="e.g. Thabo Mokoena" required>
+
+        <label for="phone">Phone / WhatsApp Number</label>
+        <input type="tel" id="phone" placeholder="e.g. 082 123 4567" required>
+
+        <button type="submit">Confirm Booking</button>
+      </form>
+      <p id="status-message" class="hidden"></p>
+    </section>
+
+    <!-- Upcoming Bookings Preview -->
+    <section class="card">
+      <h2>Your Scheduled Bookings</h2>
+      <ul id="booking-list">
+        <li class="empty-msg">No appointments booked yet.</li>
+      </ul>
+    </section>
+  </main>
+
+  <script src="script.js"></script>
+</body>
+</html>
